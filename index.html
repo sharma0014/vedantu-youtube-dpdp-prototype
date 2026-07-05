@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Family Consent — Kavy Sharma</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #0f0f0f;
+      color: #f1f1f1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .phone-frame {
+      width: 390px;
+      min-height: 780px;
+      background: #0f0f0f;
+      border: 2px solid #333;
+      border-radius: 36px;
+      overflow: hidden;
+      margin: 24px auto;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #aaa;
+      padding-top: 8px;
+    }
+    .screen { display: none; flex-direction: column; min-height: 736px; padding: 0 24px 24px; }
+    .screen.active { display: flex; }
+    .yt-logo {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 20px; font-weight: 700; margin: 16px 0 32px;
+    }
+    .yt-logo svg { width: 28px; height: 20px; }
+    h1 { font-size: 22px; font-weight: 500; line-height: 1.3; margin-bottom: 8px; }
+    .desc { font-size: 14px; color: #aaa; line-height: 1.5; margin-bottom: 24px; }
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; font-size: 12px; color: #aaa; margin-bottom: 6px; }
+    .input-group input, .input-group select {
+      width: 100%; padding: 14px 16px; background: #1a1a1a;
+      border: 1px solid #3f3f3f; border-radius: 8px; color: #fff; font-size: 16px;
+    }
+    .input-group input:focus { outline: none; border-color: #3ea6ff; }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 24px;
+      font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 8px;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .9; }
+    .btn-primary { background: #3ea6ff; color: #0f0f0f; }
+    .btn-secondary { background: transparent; color: #3ea6ff; border: 1px solid #3f3f3f; }
+    .btn-yt { background: #ff0000; color: #fff; }
+    .info-card {
+      background: #1a1a1a; border-radius: 12px; padding: 16px;
+      margin-bottom: 16px; border: 1px solid #2a2a2a;
+    }
+    .info-card h3 { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: #3ea6ff; }
+    .info-card p { font-size: 13px; color: #aaa; line-height: 1.5; }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; border-bottom: 1px solid #2a2a2a;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row span { font-size: 14px; flex: 1; padding-right: 12px; }
+    .toggle {
+      width: 44px; height: 24px; background: #3ea6ff; border-radius: 12px;
+      position: relative; flex-shrink: 0;
+    }
+    .toggle::after {
+      content: ''; position: absolute; width: 18px; height: 18px;
+      background: #fff; border-radius: 50%; top: 3px; right: 3px;
+    }
+    .toggle.off { background: #555; }
+    .toggle.off::after { right: auto; left: 3px; }
+    .otp-boxes { display: flex; gap: 10px; justify-content: center; margin: 24px 0; }
+    .otp-boxes input {
+      width: 48px; height: 56px; text-align: center; font-size: 24px;
+      background: #1a1a1a; border: 1px solid #3f3f3f; border-radius: 8px; color: #fff;
+    }
+    .success-icon {
+      width: 80px; height: 80px; background: #1a3a1a; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 40px auto 24px; font-size: 40px;
+    }
+    .progress-dots {
+      display: flex; gap: 6px; justify-content: center; margin: 16px 0;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #333; }
+    .dot.active { background: #3ea6ff; }
+    .dot.done { background: #4ade80; }
+    .badge {
+      display: inline-block; background: #1a3a2a; color: #4ade80;
+      font-size: 11px; padding: 4px 10px; border-radius: 4px; margin-bottom: 12px;
+    }
+    .spacer { flex: 1; }
+    .proto-label {
+      text-align: center; padding: 12px; font-size: 12px; color: #666;
+      background: #1a1a1a; width: 100%;
+    }
+    .child-avatar {
+      width: 64px; height: 64px; background: linear-gradient(135deg, #ff6b6b, #ffa500);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 16px;
+    }
+    ul.check-list { list-style: none; margin: 16px 0; }
+    ul.check-list li {
+      font-size: 13px; color: #ccc; padding: 8px 0 8px 28px;
+      position: relative; line-height: 1.4;
+    }
+    ul.check-list li::before {
+      content: '✓'; position: absolute; left: 0; color: #4ade80; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="proto-label">Kavy Sharma · Vedantu PM Assignment — Clickable Prototype (Happy Path)</div>
+
+  <div class="phone-frame">
+    <div class="status-bar">9:41 &nbsp; YouTube Family Consent</div>
+
+    <div class="screen active" id="screen-1">
+      <div class="yt-logo">
+        <svg viewBox="0 0 90 20"><path fill="#ff0000" d="M35 10l-8-5v10l8-5zm-27 0C8 4 4 4 4 10s4 6 10 6 10-2 10-8-4-6-10-6z"/></svg>
+        YouTube
+      </div>
+      <h1>When's your birthday?</h1>
+      <p class="desc">We use this to provide the right experience and protect younger users in line with India's data protection law (DPDP Act).</p>
+      <div class="input-group">
+        <label>Date of Birth</label>
+        <input type="date" value="2013-06-15" readonly>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-yt" onclick="goTo(2)">Continue</button>
+    </div>
+
+    <div class="screen" id="screen-2">
+      <div class="yt-logo">YouTube</div>
+      <div class="child-avatar">🧒</div>
+      <span class="badge">DPDP Act — Children's Data Protection</span>
+      <h1>We need a parent's permission</h1>
+      <p class="desc">Since you're under 18, Indian law requires a parent or guardian to review and approve how your data is used before you can create an account.</p>
+      <div class="info-card">
+        <h3>What happens next?</h3>
+        <p>We'll send a verification link to your parent. No personal data will be collected until they approve.</p>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-yt" onclick="goTo(3)">Get parent permission</button>
+      <button class="btn btn-secondary" onclick="goTo(1)">Go back</button>
+    </div>
+
+    <div class="screen" id="screen-3">
+      <div class="progress-dots">
+        <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <h1>Parent or guardian details</h1>
+      <p class="desc">Enter your parent/guardian's mobile number. They'll receive an OTP to verify their identity.</p>
+      <div class="input-group">
+        <label>Parent's full name</label>
+        <input type="text" value="Priya Sharma" readonly>
+      </div>
+      <div class="input-group">
+        <label>Parent's mobile number</label>
+        <input type="tel" value="+91 98765 43210" readonly>
+      </div>
+      <div class="input-group">
+        <label>Relationship</label>
+        <select><option>Parent</option></select>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-yt" onclick="goTo(4)">Send verification OTP</button>
+    </div>
+
+    <div class="screen" id="screen-4">
+      <div class="progress-dots">
+        <div class="dot done"></div><div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <span class="badge">Parent verification</span>
+      <h1>Enter OTP sent to +91 98765 43210</h1>
+      <p class="desc">Priya Sharma, please enter the 6-digit code to verify you are Arjun's parent/guardian.</p>
+      <div class="otp-boxes">
+        <input value="4" readonly><input value="8" readonly><input value="2" readonly>
+        <input value="9" readonly><input value="1" readonly><input value="5" readonly>
+      </div>
+      <p class="desc" style="text-align:center">Resend OTP in 0:28</p>
+      <div class="spacer"></div>
+      <button class="btn btn-yt" onclick="goTo(5)">Verify</button>
+    </div>
+
+    <div class="screen" id="screen-5">
+      <div class="progress-dots">
+        <div class="dot done"></div><div class="dot done"></div><div class="dot active"></div><div class="dot"></div>
+      </div>
+      <h1>Review data use for Arjun's account</h1>
+      <p class="desc">Please review what data YouTube will collect and how it will be used. You can control each setting below.</p>
+      <div class="info-card">
+        <div class="toggle-row">
+          <span><strong>Watch history</strong><br><small style="color:#888">To show recommendations and continue watching</small></span>
+          <div class="toggle"></div>
+        </div>
+        <div class="toggle-row">
+          <span><strong>Search history</strong><br><small style="color:#888">To improve search results</small></span>
+          <div class="toggle"></div>
+        </div>
+        <div class="toggle-row">
+          <span><strong>Personalized ads</strong><br><small style="color:#888">Ads based on activity (disabled by default for minors)</small></span>
+          <div class="toggle off"></div>
+        </div>
+        <div class="toggle-row">
+          <span><strong>Comments & community</strong><br><small style="color:#888">Allow posting comments on videos</small></span>
+          <div class="toggle off"></div>
+        </div>
+      </div>
+      <p class="desc" style="font-size:12px">You can change these anytime in Family Settings. You have the right to access, correct, or delete Arjun's data under the DPDP Act.</p>
+      <button class="btn btn-yt" onclick="goTo(6)">I approve — create account</button>
+    </div>
+
+    <div class="screen" id="screen-6">
+      <div class="progress-dots">
+        <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+      </div>
+      <div class="success-icon">✓</div>
+      <h1 style="text-align:center">Account created!</h1>
+      <p class="desc" style="text-align:center">Arjun's YouTube account is now active with parental consent on file.</p>
+      <div class="info-card">
+        <h3>What's protected</h3>
+        <ul class="check-list">
+          <li>No personalized ads</li>
+          <li>Comments are disabled</li>
+          <li>Weekly activity digest sent to Priya</li>
+          <li>Data can be deleted anytime from Family Settings</li>
+        </ul>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-yt" onclick="goTo(7)">Start watching</button>
+    </div>
+
+    <div class="screen" id="screen-7">
+      <div class="yt-logo">YouTube <span style="font-size:12px;color:#4ade80;margin-left:8px">● Family</span></div>
+      <div class="info-card" style="background:#1a2a1a;border-color:#2a4a2a">
+        <p style="color:#4ade80;font-size:13px">👋 Welcome, Arjun! Your account is protected under Family Consent.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+        <div style="background:#222;border-radius:8px;height:90px;display:flex;align-items:end;padding:8px;font-size:11px">📐 Math Tutorials</div>
+        <div style="background:#222;border-radius:8px;height:90px;display:flex;align-items:end;padding:8px;font-size:11px">🔬 Science Experiments</div>
+        <div style="background:#222;border-radius:8px;height:90px;display:flex;align-items:end;padding:8px;font-size:11px">🎮 Gaming (Family-safe)</div>
+        <div style="background:#222;border-radius:8px;height:90px;display:flex;align-items:end;padding:8px;font-size:11px">📚 CBSE Prep</div>
+      </div>
+      <div class="spacer"></div>
+      <p class="desc" style="text-align:center;color:#4ade80">✓ End of happy path — Prototype complete</p>
+      <button class="btn btn-secondary" onclick="goTo(1)">↺ Restart flow</button>
+    </div>
+  </div>
+
+  <script>
+    function goTo(n) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + n).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+  </script>
+</body>
+</html>
